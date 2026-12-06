@@ -1375,9 +1375,7 @@
           .split('\n')
           .map((v) => {
             const t = `value="${value1}_${value2}"`
-            return RegExp(t).test(v)
-              ? v.replace(t, `${t} selected="selected"`)
-              : v
+            return v.includes(t) ? v.replace(t, `${t} selected="selected"`) : v
           })
           .join('\n')
       })
