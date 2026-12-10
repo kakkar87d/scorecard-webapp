@@ -1574,10 +1574,28 @@
         document.querySelector('#scorecard-content').innerHTML = template(data)
       }
 
+      // platform, org, repo and commit all come straight from the query
+      // string of a link anyone can craft, so the request URL is built out of
+      // encoded path segments instead of being interpolated. Dot segments are
+      // dropped too: encodeURIComponent leaves them alone and the API front
+      // end resolves them, which walks the request out of /projects/.
+      const projectsURL = (platform, org, repo, commit) => {
+        const path = [platform, org, repo]
+          .flatMap((part) => part.split('/'))
+          .filter(
+            (segment) => segment !== '' && segment !== '.' && segment !== '..',
+          )
+          .map(encodeURIComponent)
+          .join('/')
+        const url = new URL(`https://api.scorecard.dev/projects/${path}`)
+        if (commit) {
+          url.searchParams.set('commit', commit)
+        }
+        return url.toString()
+      }
+
       async function apiFetch(platform, org, repo, commit) {
-        apiURL = `https://api.scorecard.dev/projects/${platform}/${org}/${repo}${
-          commit ? `?commit=${commit}` : ''
-        }`
+        apiURL = projectsURL(platform, org, repo, commit)
         const response = await fetch(apiURL)
         if (response.ok) {
           const data = await response.json()
