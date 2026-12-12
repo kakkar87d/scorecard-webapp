@@ -116,9 +116,6 @@ export default {
         titleTemplate: `OpenSSF Scorecard`,
         script: [
           {
-            src: 'https://identity.netlify.com/v1/netlify-identity-widget.js',
-          },
-          {
             key: 'home',
             defer: true,
             src: '//gc.zgo.at/count.js',
